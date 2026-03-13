@@ -6,9 +6,30 @@
 # the default rewrite rules.
 
 Include conf.d/rewrites/default_rewrite.rules
+# ==============================
+# LOWERCASE URL HANDLING
+# ==============================
+
+RewriteMap lowercase int:tolower
+
+RewriteCond %{REQUEST_URI} [A-Z]
+RewriteRule ^(.*)$ ${lowercase:$1} [PT,L]
+
 
 # rewrite for root redirect
 RewriteRule ^/?$ /content/${CONTENT_FOLDER_NAME}/us/en.html [PT,L]
+
+# English US
+RewriteCond %{QUERY_STRING} lang=en&region=us
+RewriteRule ^/articles/(.*)$ /content/mysite/us/en/blog/$1.html? [R=301,L]
+
+# French Canada
+RewriteCond %{QUERY_STRING} lang=fr&region=ca
+RewriteRule ^/articles/(.*)$ /content/mysite/ca/fr/blog/$1.html? [R=301,L]
+
+# Default
+RewriteRule ^/articles/(.*)$ /content/mysite/us/en/blog/$1.html [R=301,L]
+
 
 RewriteCond %{REQUEST_URI} !^/apps
 RewriteCond %{REQUEST_URI} !^/bin
